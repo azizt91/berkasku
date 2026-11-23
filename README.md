@@ -138,3 +138,5 @@ supabase/
   Rp75.000). Periksa tarif & syarat terbaru di kanal resmi sebelum mengurus.
 - SIM yang sudah lewat 1 hari tidak bisa diperpanjang — harus buat baru.
 - Jangan commit kredensial asli. File `.env.local` tidak masuk repo.
+
+<!-- Deploy pertama BerkasKu — 23 Nov 2026 -->
