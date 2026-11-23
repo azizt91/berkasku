@@ -2,11 +2,9 @@
 
 import { useRef, useState } from "react";
 import { useStore } from "@/lib/store";
-import { formatBytes } from "@/lib/utils";
-import { SUPABASE_CONFIGURED } from "@/lib/supabase";
 
 export default function Profil() {
-  const { members, documents, settings, addMember, deleteMember, exportData, importData, clearAll, storageBytes } =
+  const { user, signOut, members, documents, settings, addMember, deleteMember, exportData, importData, clearAll } =
     useStore();
   const [name, setName] = useState("");
   const [relation, setRelation] = useState("");
@@ -14,15 +12,23 @@ export default function Profil() {
   const [confirmClear, setConfirmClear] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  function handleAddMember() {
+  async function handleAddMember() {
     if (!name.trim()) {
       setNote("Isi dulu nama anggota keluarga.");
       return;
     }
-    addMember(name, relation);
-    setName("");
-    setRelation("");
-    setNote(`Anggota “${name.trim()}” ditambahkan.`);
+    try {
+      await addMember(name, relation);
+      setName("");
+      setRelation("");
+      setNote(`Anggota “${name.trim()}” ditambahkan.`);
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : "Gagal menambah anggota.");
+    }
+  }
+
+  async function handleSignOut() {
+    await signOut();
   }
 
   function handleExport() {
@@ -38,7 +44,7 @@ export default function Profil() {
 
   async function handleImport(file: File) {
     const text = await file.text();
-    setNote(importData(text) ? "Data berhasil dipulihkan dari backup." : "File backup tidak valid.");
+    setNote((await importData(text)) ? "Data berhasil dipulihkan dari backup." : "File backup tidak valid.");
   }
 
   return (
@@ -47,18 +53,30 @@ export default function Profil() {
       <p className="text-sm text-slate-500">Kelola anggota keluarga dan data BerkasKu Anda.</p>
 
       <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 className="text-sm font-extrabold text-slate-900">Akun</h2>
+        <p className="mt-1 text-sm text-slate-600">Masuk sebagai {user?.email ?? "—"}</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-500">
+          Data hanya bisa dilihat oleh akun ini, dan tersinkron di semua perangkat tempat Anda
+          masuk.
+        </p>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700"
+        >
+          Keluar
+        </button>
+      </section>
+
+      <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="text-sm font-extrabold text-slate-900">Ruang simpan pribadi</h2>
         <p className="mt-1 text-sm text-slate-600">
           {documents.length} dokumen · {members.length} anggota keluarga
         </p>
-        <p className="text-xs text-slate-500">
-          Perkiraan ukuran data di browser ini: {formatBytes(storageBytes)} (termasuk foto).
-        </p>
         <p className="mt-2 text-xs leading-relaxed text-slate-500">
-          Data tersimpan di perangkat ini (localStorage), bukan di server. Status Supabase:{" "}
-          <strong>{SUPABASE_CONFIGURED ? "terhubung (env terisi)" : "belum aktif — env kosong"}</strong>.
-          Untuk sinkron antar perangkat, isi env Supabase dan jalankan skema di{" "}
-          <code className="rounded bg-slate-100 px-1">supabase/schema.sql</code>.
+          Data tersimpan di akun Supabase Anda (bukan lagi di browser ini saja), dan foto
+          tersimpan di Storage bucket &ldquo;berkas&rdquo; yang private. Setiap pengguna hanya
+          bisa melihat datanya sendiri.
         </p>
       </section>
 
@@ -81,7 +99,7 @@ export default function Profil() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => deleteMember(m.id)}
+                    onClick={() => void deleteMember(m.id)}
                     className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700"
                   >
                     Hapus
@@ -117,8 +135,8 @@ export default function Profil() {
       <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="text-sm font-extrabold text-slate-900">Cadangan data</h2>
         <p className="mt-1 text-xs leading-relaxed text-slate-500">
-          Karena data hanya ada di browser ini, unduh backup JSON secara berkala dan simpan di
-          tempat aman. Backup berisi semua dokumen (termasuk foto) dan anggota keluarga.
+          Unduh backup JSON secara berkala dan simpan di tempat aman. Backup berisi semua dokumen
+          (termasuk foto) dan anggota keluarga di akun Anda.
         </p>
         <div className="mt-3 flex gap-2">
           <button
@@ -154,15 +172,16 @@ export default function Profil() {
         <h2 className="text-sm font-extrabold text-red-800">Zona berbahaya</h2>
         <p className="mt-1 text-xs text-red-700">
           Menghapus semua data akan menghilangkan seluruh dokumen, anggota, dan pengaturan di
-          browser ini. Pastikan sudah mengunduh backup dulu.
+          akun ini, termasuk foto di Storage. Pastikan sudah mengunduh backup dulu.
         </p>
         <button
           type="button"
           onClick={() => {
             if (confirmClear) {
-              clearAll();
-              setConfirmClear(false);
-              setNote("Semua data sudah dihapus.");
+              void clearAll().then(() => {
+                setConfirmClear(false);
+                setNote("Semua data sudah dihapus.");
+              });
             } else {
               setConfirmClear(true);
             }

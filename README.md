@@ -28,8 +28,8 @@ dan pengingat habis masa berlaku.
 - Next.js 14 (App Router, TypeScript) + React 18 + Tailwind CSS 3
 - Font: Plus Jakarta Sans (Google Fonts)
 - Mobile-first, lebar konten maks. 448px seperti aplikasi HP
-- Penyimpanan saat ini: **localStorage** di browser (persisten per
-  perangkat/browser). Struktur kode sudah siap Supabase (lihat bawah).
+- Penyimpanan: **Supabase** (PostgreSQL + Auth + Storage, lihat bagian
+  Supabase di bawah). Data ikut akun dan tersinkron di semua perangkat.
 
 ## Menjalankan lokal
 
@@ -55,24 +55,43 @@ npm start
    repo `berkasku` → **Import**.
 3. Framework terdeteksi otomatis: **Next.js**. Biarkan Build Command
    `npm run build` dan Output Directory default.
-4. Environment Variables: untuk tahap localStorage, **tidak ada yang wajib
-   diisi**. Klik **Deploy**.
+4. Environment Variables (wajib, supaya login dan data jalan):
+   `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   dari Supabase Dashboard > Project Settings > API. Klik **Deploy**.
 5. Selesai — Vercel memberi URL `https://berkasku.vercel.app` (atau domain
    Anda sendiri). Setiap push ke branch utama akan auto-deploy.
 
+## Supabase
+
+Aplikasi memakai Supabase (proyek `berkasku`, region Singapore, paket Free).
+Login memakai email + password (Supabase Auth) — buka aplikasi, bila belum
+masuk akan tampil halaman Masuk/Daftar. Bila proyek Supabase meminta
+konfirmasi email, cek kotak masuk setelah daftar, lalu masuk.
+
+Env yang dibutuhkan (lokal di `.env.local`, deploy di Vercel > Settings >
+Environment Variables):
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://agaqnsqumwicuzjokdhz.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key dari Dashboard > Settings > API>
+```
+
+Jangan pernah memakai service_role key di kode client, dan jangan commit
+`.env.local` (sudah ada di `.gitignore`).
+
 ## Skema penyimpanan
 
-### Sekarang — localStorage (per perangkat)
+### Dulu — localStorage (per perangkat, sebelum migrasi Supabase)
 
 - Kunci: `berkasku:documents`, `berkasku:members`, `berkasku:settings`.
 - Data hanya ada di browser yang dipakai; ganti browser/HP = data tidak
   ikut. Karena itu ada fitur **Unduh backup (JSON)** dan **Pulihkan backup**
   di tab Profil — unduh backup secara berkala.
 - Foto disimpan sebagai data URL JPEG (diperkecil maks. 1200px) di dalam
-  dokumen yang sama, supaya tetap muat di localStorage (~5 MB per origin
-  di kebanyakan browser — jangan simpan ratusan foto beresolusi penuh).
+  dokumen yang sama. Backup JSON lama masih bisa dipulihkan lewat tab
+  Profil: foto data URL diunggah ke Storage saat impor.
 
-### Nanti — Supabase multi-tenant (siap pakai)
+### Sekarang — Supabase multi-tenant (aktif)
 
 Satu aplikasi, satu database, data dipisah per akun (`user_id`):
 
@@ -88,18 +107,17 @@ Row Level Security (RLS) di `supabase/schema.sql` memastikan tiap pengguna
 hanya bisa membaca/mengubah baris dengan `user_id` miliknya sendiri —
 pola yang sama seperti OmniKasir.
 
-Langkah migrasi:
+Setup awal (sudah dilakukan 23 Nov 2026):
 
 ```bash
 # 1. Buat project di supabase.com, jalankan supabase/schema.sql di SQL Editor.
-# 2. Buat bucket Storage "berkas" (private).
+# 2. Buat bucket Storage "berkas" (private) + jalankan policy storage di schema.sql.
 # 3. Salin env:
 cp .env.example .env.local
 #    isi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY
 #    dari Supabase Dashboard > Project Settings > API.
-# 4. Pasang client dan ganti lib/store.tsx dengan pemanggilan Supabase:
+# 4. Pasang client (sudah terpasang, dipakai lib/store.tsx):
 npm install @supabase/supabase-js
-#    (lihat petunjuk di lib/supabase.ts)
 ```
 
 > Bukan Google Drive per pengguna: tiap orang harus menghubungkan
@@ -126,8 +144,8 @@ lib/
   types.ts       # Kategori, jenis dokumen, model data
   utils.ts       # Hitung mundur, status, samarkan nomor, foto
   guides.ts      # Panduan perpanjangan + tautan resmi
-  store.tsx      # localStorage (ganti dengan Supabase saat migrasi)
-  supabase.ts    # Placeholder client Supabase (nonaktif bila env kosong)
+  store.tsx      # Supabase (members/documents/settings + Auth + foto Storage)
+  supabase.ts    # Client Supabase (baca env, tanpa service_role key)
 supabase/
   schema.sql     # Tabel + RLS multi-tenant
 ```

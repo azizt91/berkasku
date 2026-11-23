@@ -80,8 +80,8 @@ export function nowIso(): string {
 
 /**
  * Perkecil foto menjadi data URL JPEG (maks. 1200px sisi terpanjang)
- * supaya muat di localStorage. Mengembalikan data URL asli bila
- * gambar sudah kecil atau bila pemrosesan gagal.
+ * supaya unggahan ke Storage tidak terlalu besar. Mengembalikan data
+ * URL asli bila gambar sudah kecil atau bila pemrosesan gagal.
  */
 export function fileToDataUrl(file: File, maxSize = 1200): Promise<string> {
   return new Promise((resolve) => {

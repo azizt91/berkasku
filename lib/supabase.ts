@@ -1,18 +1,14 @@
-// BerkasKu — placeholder Supabase.
-// Aplikasi saat ini memakai localStorage (lib/store.tsx) dan TIDAK
-// memerlukan Supabase sama sekali. File ini disiapkan supaya migrasi
-// ke Supabase multi-tenant tinggal mengisi env dan mengganti lapisan
-// penyimpanan — tanpa mengubah model data (lihat supabase/schema.sql).
-//
-// Cara mengaktifkan (nanti):
-//   1. Buat project di https://supabase.com, jalankan supabase/schema.sql
-//      di SQL Editor.
-//   2. Salin .env.example ke .env.local, isi NEXT_PUBLIC_SUPABASE_URL dan
-//      NEXT_PUBLIC_SUPABASE_ANON_KEY dari Project Settings > API.
-//   3. Pasang paket:  npm install @supabase/supabase-js
-//   4. Ganti pemakaian store di lib/store.tsx dengan pemanggilan
-//      supabase di bawah ini (tabel documents / members / settings,
-//      selalu filter user_id = user.id, dan andalkan RLS di database).
+// BerkasKu — client Supabase (multi-tenant).
+// Data (members, documents, settings) tersimpan di tabel Supabase dan
+// dipisah per akun lewat user_id + Row Level Security (lihat
+// supabase/schema.sql). Foto dokumen tersimpan di Storage bucket
+// "berkas" (private), path <user_id>/<document_id>/depan.jpg atau
+// belakang.jpg. Kunci TIDAK pernah di-hardcode di sini: client hanya
+// membaca NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY
+// dari environment. Jangan pernah memakai service_role key di kode
+// client — kunci itu hanya untuk server dan tidak boleh bocor.
+
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 export const SUPABASE_CONFIGURED =
   Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
@@ -21,17 +17,13 @@ export const SUPABASE_CONFIGURED =
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
-/**
- * Mengembalikan client Supabase bila env sudah diisi, atau null bila
- * belum. Sengaja TIDAK mengimpor @supabase/supabase-js di sini supaya
- * build tetap lolos tanpa paket itu terpasang.
- * Saat migrasi, ganti isi fungsi ini dengan:
- *   import { createClient } from "@supabase/supabase-js";
- *   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getSupabase(): any | null {
+let client: SupabaseClient | null | undefined;
+
+/** Client Supabase (browser), atau null bila env belum diisi. */
+export function getSupabase(): SupabaseClient | null {
   if (!SUPABASE_CONFIGURED) return null;
-  // TODO: aktifkan setelah `npm install @supabase/supabase-js`.
-  return null;
+  if (client === undefined) {
+    client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+  return client;
 }

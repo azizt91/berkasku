@@ -1,7 +1,7 @@
 // BerkasKu — tipe data utama.
-// Penyimpanan saat ini: localStorage (lihat lib/store.tsx).
-// Struktur ini dibuat 1:1 dengan supabase/schema.sql supaya migrasi
-// ke Supabase tinggal mengganti lapisan penyimpanan, bukan model datanya.
+// Penyimpanan: Supabase (lihat lib/store.tsx). Struktur ini dibuat 1:1
+// dengan supabase/schema.sql; photoFront/photoBack di model ini berisi
+// alamat tampil foto (signed URL Storage atau data URL lama).
 
 export type CategoryId =
   | "Identitas"

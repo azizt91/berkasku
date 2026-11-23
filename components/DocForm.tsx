@@ -91,6 +91,7 @@ export default function DocForm({
   );
   const [newMemberName, setNewMemberName] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
@@ -124,7 +125,12 @@ export default function DocForm({
         setError("Isi dulu nama anggota keluarga yang baru.");
         return;
       }
-      ownerId = addMember(newMemberName).id;
+      try {
+        ownerId = (await addMember(newMemberName)).id;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Gagal menambah anggota keluarga.");
+        return;
+      }
     }
     if (!ownerId) {
       setError("Pilih dulu pemilik dokumen (anggota keluarga).");
@@ -144,12 +150,19 @@ export default function DocForm({
       customName: draft.type === "Lainnya" ? draft.customName?.trim() : "",
       expiresAt: draft.lifetime ? "" : draft.expiresAt,
     };
-    if (initial) {
-      updateDocument(initial.id, clean);
-      onSave({ ...initial, ...clean });
-    } else {
-      const saved = addDocument(clean);
-      onSave(saved);
+    setSaving(true);
+    try {
+      if (initial) {
+        await updateDocument(initial.id, clean);
+        onSave({ ...initial, ...clean });
+      } else {
+        const saved = await addDocument(clean);
+        onSave(saved);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan dokumen. Coba lagi.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -348,15 +361,17 @@ export default function DocForm({
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700"
+          disabled={saving}
+          className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-50"
         >
           Batal
         </button>
         <button
           type="submit"
-          className="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white"
+          disabled={saving}
+          className="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
         >
-          {initial ? "Simpan perubahan" : "Simpan dokumen"}
+          {saving ? "Menyimpan…" : initial ? "Simpan perubahan" : "Simpan dokumen"}
         </button>
       </div>
     </form>

@@ -21,7 +21,7 @@ const CATEGORY_ICONS: Record<string, string> = {
 };
 
 export default function Beranda() {
-  const { ready, documents, members } = useStore();
+  const { ready, documents, members, deleteDocument } = useStore();
   const [selected, setSelected] = useState<BerkasDocument | null>(null);
   const [editing, setEditing] = useState<BerkasDocument | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -51,13 +51,13 @@ export default function Beranda() {
 
       <section className="mt-4 rounded-3xl bg-blue-600 p-4 text-white">
         <p className="text-xs font-semibold text-blue-100">
-          ● Tersimpan di perangkat ini · localStorage
+          ● Tersimpan di akun Anda · Supabase
         </p>
         <h2 className="mt-2 text-xl font-extrabold leading-snug">
           Dokumen Anda Aman &amp; Tertata
         </h2>
         <p className="mt-1 text-sm text-blue-100">
-          Foto dokumen tersimpan di browser ini. Cadangkan lewat Ekspor di tab Profil.
+          Foto dokumen tersimpan aman di akun Anda. Cadangkan lewat Ekspor di tab Profil.
         </p>
         <Link
           href="/pengingat"
@@ -157,7 +157,7 @@ export default function Beranda() {
           </div>
         )}
         <p className="mt-4 text-center text-[11px] text-slate-400">
-          BerkasKu v1.0 · data tersimpan lokal di browser ini
+          BerkasKu v1.0 · data tersimpan di akun Supabase Anda
         </p>
       </section>
 
@@ -191,7 +191,10 @@ export default function Beranda() {
           doc={selected}
           onClose={() => setSelected(null)}
           onEdit={(d) => setEditing(d)}
-          onDelete={() => setSelected(null)}
+          onDelete={(d) => {
+            void deleteDocument(d.id);
+            setSelected(null);
+          }}
         />
       ) : null}
     </div>

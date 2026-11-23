@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
-import BottomNav from "@/components/BottomNav";
+import AuthGate from "@/components/AuthGate";
 
 export const metadata: Metadata = {
   title: "BerkasKu — Semua Berkas Keluarga, Satu Tempat",
@@ -29,8 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen">
         <StoreProvider>
           <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-slate-100 shadow-sm sm:border-x sm:border-slate-200">
-            <main className="flex-1 pb-32">{children}</main>
-            <BottomNav />
+            <AuthGate>{children}</AuthGate>
           </div>
         </StoreProvider>
       </body>

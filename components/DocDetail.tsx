@@ -23,15 +23,21 @@ export default function DocDetail({
   const [showNumber, setShowNumber] = useState(false);
   const [renewMode, setRenewMode] = useState(false);
   const [newExpiry, setNewExpiry] = useState("");
+  const [renewError, setRenewError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const guide = guideFor(doc.type);
   const cat = categoryOf(doc.category);
 
-  function handleRenew() {
+  async function handleRenew() {
     if (!newExpiry) return;
-    updateDocument(doc.id, { expiresAt: newExpiry, lifetime: false });
-    setRenewMode(false);
-    onClose();
+    setRenewError("");
+    try {
+      await updateDocument(doc.id, { expiresAt: newExpiry, lifetime: false });
+      setRenewMode(false);
+      onClose();
+    } catch (err) {
+      setRenewError(err instanceof Error ? err.message : "Gagal menyimpan tanggal baru.");
+    }
   }
 
   return (
@@ -147,6 +153,9 @@ export default function DocDetail({
               value={newExpiry}
               onChange={(e) => setNewExpiry(e.target.value)}
             />
+            {renewError ? (
+              <p className="mt-2 text-xs font-semibold text-red-700">{renewError}</p>
+            ) : null}
             <div className="mt-2 flex gap-2">
               <button
                 type="button"

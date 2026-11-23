@@ -12,7 +12,7 @@ import { docDisplayName } from "@/lib/types";
 type Filter = "Semua" | "Kadaluarsa" | "Mendatang";
 
 export default function Pengingat() {
-  const { documents, settings, updateSettings } = useStore();
+  const { documents, settings, updateSettings, deleteDocument } = useStore();
   const [filter, setFilter] = useState<Filter>("Semua");
   const [selected, setSelected] = useState<BerkasDocument | null>(null);
   const [editing, setEditing] = useState<BerkasDocument | null>(null);
@@ -167,7 +167,10 @@ export default function Pengingat() {
           doc={selected}
           onClose={() => setSelected(null)}
           onEdit={(d) => setEditing(d)}
-          onDelete={() => setSelected(null)}
+          onDelete={(d) => {
+            void deleteDocument(d.id);
+            setSelected(null);
+          }}
         />
       ) : null}
     </div>

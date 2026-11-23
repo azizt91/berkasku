@@ -9,7 +9,7 @@ import DocForm from "@/components/DocForm";
 import type { BerkasDocument } from "@/lib/types";
 
 export default function Cari() {
-  const { documents, members } = useStore();
+  const { documents, members, deleteDocument } = useStore();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryId | "Semua">("Semua");
   const [owner, setOwner] = useState<string>("Semua");
@@ -119,7 +119,10 @@ export default function Cari() {
           doc={selected}
           onClose={() => setSelected(null)}
           onEdit={(d) => setEditing(d)}
-          onDelete={() => setSelected(null)}
+          onDelete={(d) => {
+            void deleteDocument(d.id);
+            setSelected(null);
+          }}
         />
       ) : null}
     </div>
