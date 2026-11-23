@@ -59,12 +59,12 @@ export default function BottomNav() {
       className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2"
       style={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
     >
-      <div className="flex items-center justify-between rounded-full bg-slate-900 px-3 py-2 shadow-2xl shadow-black/40">
+      <div className="flex items-center justify-between rounded-full border border-slate-200 bg-white px-3 py-2 shadow-xl shadow-slate-900/10">
         <Link
           href="/"
           aria-label="Beranda"
           className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
-            isActive("/") ? "bg-white/15 text-white" : "text-white/60"
+            isActive("/") ? "bg-slate-100 text-slate-900" : "text-slate-400"
           }`}
         >
           <HomeIcon filled={!!isActive("/")} />
@@ -73,7 +73,7 @@ export default function BottomNav() {
           href="/cari"
           aria-label="Cari"
           className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
-            isActive("/cari") ? "bg-white/15 text-white" : "text-white/60"
+            isActive("/cari") ? "bg-slate-100 text-slate-900" : "text-slate-400"
           }`}
         >
           <SearchIcon />
@@ -81,7 +81,7 @@ export default function BottomNav() {
         <Link
           href="/tambah"
           aria-label="Tambah dokumen"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/50 transition active:scale-95"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/40 transition active:scale-95"
         >
           <PlusIcon />
         </Link>
@@ -89,7 +89,7 @@ export default function BottomNav() {
           href="/pengingat"
           aria-label="Pengingat"
           className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
-            isActive("/pengingat") ? "bg-white/15 text-white" : "text-white/60"
+            isActive("/pengingat") ? "bg-slate-100 text-slate-900" : "text-slate-400"
           }`}
         >
           <BellIcon filled={!!isActive("/pengingat")} />
@@ -98,7 +98,7 @@ export default function BottomNav() {
           href="/profil"
           aria-label="Profil"
           className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
-            isActive("/profil") ? "bg-white/15 text-white" : "text-white/60"
+            isActive("/profil") ? "bg-slate-100 text-slate-900" : "text-slate-400"
           }`}
         >
           <UserIcon filled={!!isActive("/profil")} />
