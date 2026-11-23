@@ -10,6 +10,16 @@ import DocDetail from "@/components/DocDetail";
 import DocForm from "@/components/DocForm";
 import type { BerkasDocument } from "@/lib/types";
 
+const CATEGORY_ICONS: Record<string, string> = {
+  Identitas: "🪪",
+  Kendaraan: "🚗",
+  Pendidikan: "🎓",
+  Aset: "🏠",
+  Keluarga: "👨‍👩‍👧",
+  Karier: "💼",
+  Lainnya: "📁",
+};
+
 export default function Beranda() {
   const { ready, documents, members } = useStore();
   const [selected, setSelected] = useState<BerkasDocument | null>(null);
@@ -88,13 +98,13 @@ export default function Beranda() {
               <Link
                 key={c.id}
                 href="/cari"
-                className="rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm"
+                className="rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm transition active:scale-[0.97]"
               >
                 <span
-                  className="mx-auto flex h-9 w-9 items-center justify-center rounded-full text-base font-extrabold text-white"
-                  style={{ backgroundColor: c.color }}
+                  className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl text-2xl"
+                  style={{ backgroundColor: `${c.color}1a` }}
                 >
-                  {c.label.slice(0, 1)}
+                  {CATEGORY_ICONS[c.id]}
                 </span>
                 <span className="mt-1.5 block text-xs font-bold text-slate-800">{c.label}</span>
                 <span className="block text-[11px] text-slate-500">{count} dokumen</span>

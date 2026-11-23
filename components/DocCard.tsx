@@ -39,10 +39,10 @@ export default function DocCard({
         />
       ) : (
         <span
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-xl font-extrabold text-white"
-          style={{ backgroundColor: cat.color }}
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-2xl"
+          style={{ backgroundColor: `${cat.color}1a` }}
         >
-          {docDisplayName(doc).slice(0, 1)}
+          📄
         </span>
       )}
       <span className="min-w-0 flex-1">
