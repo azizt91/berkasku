@@ -64,7 +64,7 @@ export default function BottomNav() {
           href="/"
           aria-label="Beranda"
           className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
-            isActive("/") ? "bg-slate-100 text-slate-900" : "text-slate-400"
+            isActive("/") ? "bg-blue-50 text-blue-600" : "text-slate-400"
           }`}
         >
           <HomeIcon filled={!!isActive("/")} />
@@ -73,7 +73,7 @@ export default function BottomNav() {
           href="/cari"
           aria-label="Cari"
           className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
-            isActive("/cari") ? "bg-slate-100 text-slate-900" : "text-slate-400"
+            isActive("/cari") ? "bg-blue-50 text-blue-600" : "text-slate-400"
           }`}
         >
           <SearchIcon />
@@ -89,7 +89,7 @@ export default function BottomNav() {
           href="/pengingat"
           aria-label="Pengingat"
           className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
-            isActive("/pengingat") ? "bg-slate-100 text-slate-900" : "text-slate-400"
+            isActive("/pengingat") ? "bg-blue-50 text-blue-600" : "text-slate-400"
           }`}
         >
           <BellIcon filled={!!isActive("/pengingat")} />
@@ -98,7 +98,7 @@ export default function BottomNav() {
           href="/profil"
           aria-label="Profil"
           className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
-            isActive("/profil") ? "bg-slate-100 text-slate-900" : "text-slate-400"
+            isActive("/profil") ? "bg-blue-50 text-blue-600" : "text-slate-400"
           }`}
         >
           <UserIcon filled={!!isActive("/profil")} />
