@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen">
         <StoreProvider>
           <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-slate-100 shadow-sm sm:border-x sm:border-slate-200">
-            <main className="flex-1 pb-28">{children}</main>
+            <main className="flex-1 pb-32">{children}</main>
             <BottomNav />
           </div>
         </StoreProvider>

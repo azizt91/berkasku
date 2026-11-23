@@ -43,7 +43,7 @@ function UserIcon({ filled }: { filled: boolean }) {
 
 function PlusIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
       <path d="M12 5v14M5 12h14" />
     </svg>
   );
@@ -60,8 +60,8 @@ export default function BottomNav() {
   const pathname = usePathname();
   return (
     <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-md -translate-x-1/2 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_24px_rgba(15,23,42,0.08)] backdrop-blur">
-      <div className="relative grid grid-cols-4 px-2 pt-1">
-        {ITEMS.map((item) => {
+      <div className="relative grid grid-cols-5 px-1 pt-1">
+        {ITEMS.slice(0, 2).map((item) => {
           const active =
             item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
           return (
@@ -73,7 +73,29 @@ export default function BottomNav() {
               }`}
             >
               <span
-                className={`flex h-9 w-14 items-center justify-center rounded-full ${
+                className={`flex h-9 w-12 items-center justify-center rounded-full ${
+                  active ? "bg-blue-50 text-blue-600" : "text-slate-400"
+                }`}
+              >
+                {item.icon(!!active)}
+              </span>
+              {item.label}
+            </Link>
+          );
+        })}
+        <span aria-hidden className="block" />
+        {ITEMS.slice(2).map((item) => {
+          const active = pathname?.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex flex-col items-center gap-1 py-2 text-[11px] font-bold ${
+                active ? "text-blue-600" : "text-slate-400"
+              }`}
+            >
+              <span
+                className={`flex h-9 w-12 items-center justify-center rounded-full ${
                   active ? "bg-blue-50 text-blue-600" : "text-slate-400"
                 }`}
               >
@@ -86,7 +108,7 @@ export default function BottomNav() {
         <Link
           href="/tambah"
           aria-label="Tambah dokumen"
-          className="absolute -top-7 left-1/2 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/40 ring-4 ring-white transition active:scale-95"
+          className="absolute -top-6 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/40 ring-4 ring-white transition active:scale-95"
         >
           <PlusIcon />
         </Link>
