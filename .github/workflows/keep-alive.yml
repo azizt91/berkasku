@@ -8,6 +8,10 @@
 # key yang sama sudah tertanam di kode aplikasi web dan dikirim ke setiap
 # pengunjung. Key ini hanya bisa membaca sesuai aturan RLS; bukan
 # service_role key, dan tidak boleh diganti dengan service_role key.
+#
+# Syarat di database: role anon harus punya hak SELECT pada tabel members
+# (lihat supabase/schema.sql bagian GRANT). Tanpa itu query mengembalikan
+# 401 "permission denied for table members".
 name: Supabase Keep-Alive
 
 on:
@@ -26,11 +30,14 @@ jobs:
           SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnYXFuc3F1bXdpY3V6am9rZGh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MjY1NzksImV4cCI6MjExMTAwMjU3OX0.SKSzamTRZlTx57w3Vtf7melYoh-joFRNgt7RfB3gp9U
         run: |
           echo "Ping Supabase REST API..."
-          curl -fsS "$SUPABASE_URL/rest/v1/members?select=id&limit=1" \
+          HTTP_CODE=$(curl -s -o /tmp/members.json -w "%{http_code}" "$SUPABASE_URL/rest/v1/members?select=id&limit=1" \
             -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "HTTP $HTTP_CODE"
+          cat /tmp/members.json
           echo ""
+          if [ "$HTTP_CODE" != "200" ]; then echo "Keep-alive GAGAL (HTTP $HTTP_CODE)"; exit 1; fi
           echo "Ping Auth health endpoint..."
-          curl -fsS "$SUPABASE_URL/auth/v1/health"
+          curl -fsS "$SUPABASE_URL/auth/v1/health" -H "apikey: $SUPABASE_ANON_KEY"
           echo ""
           echo "Keep-alive OK — $(date -u '+%Y-%m-%d %H:%M UTC')"
