@@ -3,7 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_REMINDER_DAYS, docDisplayName, type BerkasDocument } from "@/lib/types";
 import { memberName, useStore } from "@/lib/store";
-import { buildIcsForDocs, docStatus, isDocDueForReminder, statusLabel } from "@/lib/utils";
+import {
+  buildIcsForDocs,
+  docStatus,
+  isDocDueForReminder,
+  showAppNotification,
+  statusLabel,
+} from "@/lib/utils";
 import DocCard from "@/components/DocCard";
 import DocDetail from "@/components/DocDetail";
 import DocForm from "@/components/DocForm";
@@ -65,7 +71,7 @@ export default function Pengingat() {
       const perm = await Notification.requestPermission();
       setNotifPerm(perm);
       if (perm === "granted") {
-        new Notification("🔔 Notifikasi BerkasKu Aktif!", {
+        await showAppNotification("🔔 Notifikasi BerkasKu Aktif!", {
           body: "Anda akan menerima pengingat saat dokumen mendekati tanggal habis.",
         });
         setSavedNote("Notifikasi perangkat berhasil diaktifkan!");
@@ -77,21 +83,21 @@ export default function Pengingat() {
     }
   }
 
-  function handleTestNotification() {
+  async function handleTestNotification() {
     if (typeof window === "undefined" || !("Notification" in window)) return;
     if (Notification.permission !== "granted") {
-      void handleEnableNotification();
+      await handleEnableNotification();
       return;
     }
-    try {
-      const sample = dueTodayDocs[0] ?? sorted[0];
-      const body = sample
-        ? `${docDisplayName(sample)} (${memberName(members, sample.ownerId)}) — ${statusLabel(sample)}`
-        : "Notifikasi BerkasKu berfungsi dengan baik di perangkat ini.";
-      new Notification("⏰ Tes Pengingat BerkasKu", { body });
+    const sample = dueTodayDocs[0] ?? sorted[0];
+    const body = sample
+      ? `${docDisplayName(sample)} (${memberName(members, sample.ownerId)}) — ${statusLabel(sample)}`
+      : "Notifikasi BerkasKu berfungsi dengan baik di perangkat ini.";
+    const ok = await showAppNotification("⏰ Tes Pengingat BerkasKu", { body });
+    if (ok) {
       setSavedNote("Notifikasi percobaan dikirim ke perangkat Anda.");
       window.setTimeout(() => setSavedNote(""), 2500);
-    } catch {
+    } else {
       setSavedNote("Gagal menampilkan notifikasi percobaan.");
     }
   }

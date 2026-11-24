@@ -8,7 +8,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { memberName, useStore } from "@/lib/store";
 import { docDisplayName } from "@/lib/types";
-import { isDocDueForReminder, statusLabel } from "@/lib/utils";
+import { isDocDueForReminder, showAppNotification, statusLabel } from "@/lib/utils";
 import AuthScreen from "./AuthScreen";
 import BottomNav from "./BottomNav";
 
@@ -30,6 +30,13 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // Daftarkan Service Worker agar notifikasi di Android/Mobile PWA berfungsi
+  useEffect(() => {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+  }, []);
+
   // Pemicu otomatis Web Notification harian bila pengingat otomatis aktif dan izin diberikan
   useEffect(() => {
     if (!ready || !user || !settings.autoReminder) return;
@@ -49,22 +56,19 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     const todayKey = `berkasku:notified:${user.id}:${now.toISOString().slice(0, 10)}`;
     if (window.localStorage.getItem(todayKey)) return;
 
-    try {
-      const first = dueDocs[0];
-      const firstTitle = `${docDisplayName(first)} (${memberName(members, first.ownerId)})`;
-      const body =
-        dueDocs.length === 1
-          ? `${firstTitle} — ${statusLabel(first)}. Segera cek dan perpanjang.`
-          : `${firstTitle} (${statusLabel(first)}) dan ${dueDocs.length - 1} dokumen lainnya perlu perhatian Anda.`;
+    const first = dueDocs[0];
+    const firstTitle = `${docDisplayName(first)} (${memberName(members, first.ownerId)})`;
+    const body =
+      dueDocs.length === 1
+        ? `${firstTitle} — ${statusLabel(first)}. Segera cek dan perpanjang.`
+        : `${firstTitle} (${statusLabel(first)}) dan ${dueDocs.length - 1} dokumen lainnya perlu perhatian Anda.`;
 
-      new Notification("⏰ Pengingat BerkasKu", {
-        body,
-        tag: "berkasku-daily-reminder",
-      });
-      window.localStorage.setItem(todayKey, "1");
-    } catch {
-      // Abaikan bila browser memblokir konstruktor Notification langsung
-    }
+    void showAppNotification("⏰ Pengingat BerkasKu", {
+      body,
+      tag: "berkasku-daily-reminder",
+    }).then((ok) => {
+      if (ok) window.localStorage.setItem(todayKey, "1");
+    });
   }, [ready, user, documents, members, settings]);
 
   if (!authReady) {

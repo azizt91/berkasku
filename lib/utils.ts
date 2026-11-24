@@ -131,6 +131,47 @@ export function formatBytes(bytes: number): string {
 }
 
 /**
+ * Tampilkan notifikasi perangkat yang kompatibel dengan HP Android/iOS (via Service Worker)
+ * maupun browser Desktop (fallback ke `new Notification`).
+ */
+export async function showAppNotification(
+  title: string,
+  options?: NotificationOptions,
+): Promise<boolean> {
+  if (typeof window === "undefined" || !("Notification" in window)) return false;
+  if (Notification.permission !== "granted") return false;
+
+  const fullOptions: NotificationOptions = {
+    icon: "/icon",
+    badge: "/icon",
+    ...options,
+  };
+
+  // 1. Utamakan ServiceWorkerRegistration.showNotification (wajib untuk Chrome Android / Mobile)
+  if ("serviceWorker" in navigator) {
+    try {
+      let reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) {
+        reg = await navigator.serviceWorker.register("/sw.js");
+      }
+      const readyReg = await navigator.serviceWorker.ready;
+      await (readyReg || reg).showNotification(title, fullOptions);
+      return true;
+    } catch {
+      // Lanjut ke fallback konstruktor Notification jika Service Worker gagal
+    }
+  }
+
+  // 2. Fallback untuk browser Desktop
+  try {
+    new Notification(title, fullOptions);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Cek apakah dokumen jatuh pada daftar hari pengingat (atau sudah kadaluarsa).
  */
 export function isDocDueForReminder(doc: BerkasDocument, reminderDays: number[]): boolean {
