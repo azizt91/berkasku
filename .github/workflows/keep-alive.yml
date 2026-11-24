@@ -1,0 +1,36 @@
+# BerkasKu — Supabase Keep-Alive
+# Proyek Supabase gratis di-pause otomatis setelah 7 hari tanpa aktivitas
+# database. Workflow ini jalan tiap hari dari server GitHub dan melakukan
+# satu query beneran ke database lewat REST API, supaya proyek selalu
+# dianggap aktif dan tidak pernah di-pause.
+#
+# Catatan keamanan: key di bawah ini adalah ANON key (public) Supabase —
+# key yang sama sudah tertanam di kode aplikasi web dan dikirim ke setiap
+# pengunjung. Key ini hanya bisa membaca sesuai aturan RLS; bukan
+# service_role key, dan tidak boleh diganti dengan service_role key.
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Setiap hari 01:00 UTC = 08:00 WIB
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping database Supabase (query tabel members)
+        env:
+          SUPABASE_URL: https://agaqnsqumwicuzjokdhz.supabase.co
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnYXFuc3F1bXdpY3V6am9rZGh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MjY1NzksImV4cCI6MjExMTAwMjU3OX0.SKSzamTRZlTx57w3Vtf7melYoh-joFRNgt7RfB3gp9U
+        run: |
+          echo "Ping Supabase REST API..."
+          curl -fsS "$SUPABASE_URL/rest/v1/members?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+          echo ""
+          echo "Ping Auth health endpoint..."
+          curl -fsS "$SUPABASE_URL/auth/v1/health"
+          echo ""
+          echo "Keep-alive OK — $(date -u '+%Y-%m-%d %H:%M UTC')"
