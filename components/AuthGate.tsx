@@ -5,19 +5,67 @@
 // aplikasi + navigasi bawah seperti biasa (plus modal Buat Password Baru
 // apabila pengguna baru saja mengklik link Reset Password dari email).
 
-import { useState, type FormEvent, type ReactNode } from "react";
-import { useStore } from "@/lib/store";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { memberName, useStore } from "@/lib/store";
+import { docDisplayName } from "@/lib/types";
+import { isDocDueForReminder, statusLabel } from "@/lib/utils";
 import AuthScreen from "./AuthScreen";
 import BottomNav from "./BottomNav";
 
 export default function AuthGate({ children }: { children: ReactNode }) {
-  const { user, authReady, passwordRecoveryMode, clearPasswordRecoveryMode, updatePassword } =
-    useStore();
+  const {
+    user,
+    ready,
+    authReady,
+    documents,
+    members,
+    settings,
+    passwordRecoveryMode,
+    clearPasswordRecoveryMode,
+    updatePassword,
+  } = useStore();
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Pemicu otomatis Web Notification harian bila pengingat otomatis aktif dan izin diberikan
+  useEffect(() => {
+    if (!ready || !user || !settings.autoReminder) return;
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    if (Notification.permission !== "granted") return;
+
+    const dueDocs = documents.filter((d) => isDocDueForReminder(d, settings.reminderDays));
+    if (dueDocs.length === 0) return;
+
+    // Cek jam pengingat (misal "07:00")
+    const now = new Date();
+    const [hh, mm] = (settings.reminderTime || "07:00").split(":").map(Number);
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const targetMinutes = (Number.isNaN(hh) ? 7 : hh) * 60 + (Number.isNaN(mm) ? 0 : mm);
+    if (currentMinutes < targetMinutes) return;
+
+    const todayKey = `berkasku:notified:${user.id}:${now.toISOString().slice(0, 10)}`;
+    if (window.localStorage.getItem(todayKey)) return;
+
+    try {
+      const first = dueDocs[0];
+      const firstTitle = `${docDisplayName(first)} (${memberName(members, first.ownerId)})`;
+      const body =
+        dueDocs.length === 1
+          ? `${firstTitle} — ${statusLabel(first)}. Segera cek dan perpanjang.`
+          : `${firstTitle} (${statusLabel(first)}) dan ${dueDocs.length - 1} dokumen lainnya perlu perhatian Anda.`;
+
+      new Notification("⏰ Pengingat BerkasKu", {
+        body,
+        tag: "berkasku-daily-reminder",
+      });
+      window.localStorage.setItem(todayKey, "1");
+    } catch {
+      // Abaikan bila browser memblokir konstruktor Notification langsung
+    }
+  }, [ready, user, documents, members, settings]);
 
   if (!authReady) {
     return (

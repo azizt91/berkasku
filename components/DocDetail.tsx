@@ -4,7 +4,14 @@ import { useState } from "react";
 import type { BerkasDocument } from "@/lib/types";
 import { categoryOf, docDisplayName } from "@/lib/types";
 import { memberName, useStore } from "@/lib/store";
-import { formatDate, isPdfUrl, maskNumber, statusLabel } from "@/lib/utils";
+import {
+  buildIcsForDocs,
+  formatDate,
+  googleCalendarUrlForDoc,
+  isPdfUrl,
+  maskNumber,
+  statusLabel,
+} from "@/lib/utils";
 import { guideFor } from "@/lib/guides";
 import CountdownRing from "./CountdownRing";
 
@@ -165,7 +172,7 @@ export default function DocDetail({
   onEdit: (doc: BerkasDocument) => void;
   onDelete: (doc: BerkasDocument) => void;
 }) {
-  const { members, updateDocument } = useStore();
+  const { members, settings, updateDocument } = useStore();
   const [showNumber, setShowNumber] = useState(false);
   const [renewMode, setRenewMode] = useState(false);
   const [newExpiry, setNewExpiry] = useState("");
@@ -287,6 +294,17 @@ export default function DocDetail({
     }
   }
 
+  function handleDownloadIcs() {
+    const ics = buildIcsForDocs([doc], () => ownerName, settings.reminderDays);
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pengingat-${sanitizeFileName(docTitle)}-${sanitizeFileName(ownerName)}.ics`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function handleRenew() {
     if (!newExpiry) return;
     setRenewError("");
@@ -319,17 +337,39 @@ export default function DocDetail({
           </button>
         </div>
 
-        <div className="mb-4 flex items-center gap-4 rounded-2xl bg-slate-50 p-3">
-          <CountdownRing doc={doc} size={72} />
-          <div className="text-sm">
-            <p className="font-bold text-slate-900">{statusLabel(doc)}</p>
-            <p className="text-slate-500">
-              {doc.lifetime ? "Tanpa tanggal habis" : `Berlaku s.d. ${formatDate(doc.expiresAt)}`}
-            </p>
-            {doc.issuedAt ? (
-              <p className="text-slate-500">Terbit: {formatDate(doc.issuedAt)}</p>
-            ) : null}
+        <div className="mb-4 rounded-2xl bg-slate-50 p-3">
+          <div className="flex items-center gap-4">
+            <CountdownRing doc={doc} size={72} />
+            <div className="text-sm">
+              <p className="font-bold text-slate-900">{statusLabel(doc)}</p>
+              <p className="text-slate-500">
+                {doc.lifetime ? "Tanpa tanggal habis" : `Berlaku s.d. ${formatDate(doc.expiresAt)}`}
+              </p>
+              {doc.issuedAt ? (
+                <p className="text-slate-500">Terbit: {formatDate(doc.issuedAt)}</p>
+              ) : null}
+            </div>
           </div>
+
+          {!doc.lifetime && doc.expiresAt ? (
+            <div className="mt-3 flex gap-2 border-t border-slate-200/80 pt-2.5">
+              <button
+                type="button"
+                onClick={handleDownloadIcs}
+                className="flex-1 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-50"
+              >
+                📅 Pasang Alarm Kalender HP
+              </button>
+              <a
+                href={googleCalendarUrlForDoc(doc, ownerName)}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+              >
+                Google Cal ↗
+              </a>
+            </div>
+          ) : null}
         </div>
 
         <dl className="space-y-2 text-sm">

@@ -57,6 +57,13 @@ create index if not exists idx_documents_user_category
 create index if not exists idx_members_user
   on public.members (user_id);
 
+-- ============ Hak Akses Role Supabase (GRANT) ============
+-- Pastikan role authenticated memiliki izin akses ke schema public dan ketiga tabel.
+grant usage on schema public to anon, authenticated;
+grant all on table public.members to authenticated;
+grant all on table public.documents to authenticated;
+grant all on table public.settings to authenticated;
+
 -- ============ Row Level Security ============
 alter table public.members enable row level security;
 alter table public.documents enable row level security;
@@ -65,30 +72,31 @@ alter table public.settings enable row level security;
 -- members: pemilik hanya bisa CRUD baris dengan user_id miliknya.
 drop policy if exists "members_own" on public.members;
 create policy "members_own" on public.members
-  for all using (auth.uid() = user_id)
+  for all to authenticated
+  using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
 -- documents: sama, plus owner_id harus milik pengguna yang sama
 -- (dijaga di lapisan aplikasi; RLS di sini cukup memeriksa user_id).
 drop policy if exists "documents_own" on public.documents;
 create policy "documents_own" on public.documents
-  for all using (auth.uid() = user_id)
+  for all to authenticated
+  using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
 -- settings: satu baris per pengguna.
 drop policy if exists "settings_own" on public.settings;
 create policy "settings_own" on public.settings
-  for all using (auth.uid() = user_id)
+  for all to authenticated
+  using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
 -- ============ Storage bucket "berkas" ============
--- Buat lewat Dashboard > Storage > New bucket "berkas" (private),
--- lalu jalankan policy di bawah ini (atau atur lewat Dashboard).
--- insert into storage.buckets (id, name, public) values ('berkas', 'berkas', false)
---   on conflict (id) do nothing;
+insert into storage.buckets (id, name, public) values ('berkas', 'berkas', false)
+  on conflict (id) do nothing;
 
--- Kebijakan storage (jalankan setelah bucket dibuat):
--- drop policy if exists "berkas_own" on storage.objects;
--- create policy "berkas_own" on storage.objects
---   for all using (bucket_id = 'berkas' and auth.uid()::text = (storage.foldername(name))[1])
---   with check (bucket_id = 'berkas' and auth.uid()::text = (storage.foldername(name))[1]);
+drop policy if exists "berkas_own" on storage.objects;
+create policy "berkas_own" on storage.objects
+  for all to authenticated
+  using (bucket_id = 'berkas' and auth.uid()::text = (storage.foldername(name))[1])
+  with check (bucket_id = 'berkas' and auth.uid()::text = (storage.foldername(name))[1]);

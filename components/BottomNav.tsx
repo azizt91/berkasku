@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useStore } from "@/lib/store";
+import { docStatus } from "@/lib/utils";
 
 function HomeIcon({ filled }: { filled: boolean }) {
   return (
@@ -50,8 +52,14 @@ function PlusIcon() {
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const { documents } = useStore();
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname?.startsWith(href);
+
+  const urgentCount = documents.filter((d) => {
+    const s = docStatus(d);
+    return s === "expired" || s === "urgent";
+  }).length;
 
   return (
     <nav
@@ -88,11 +96,16 @@ export default function BottomNav() {
         <Link
           href="/pengingat"
           aria-label="Pengingat"
-          className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
+          className={`relative flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
             isActive("/pengingat") ? "bg-blue-50 text-blue-600" : "text-slate-400"
           }`}
         >
           <BellIcon filled={!!isActive("/pengingat")} />
+          {urgentCount > 0 ? (
+            <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-extrabold text-white">
+              {urgentCount > 9 ? "9+" : urgentCount}
+            </span>
+          ) : null}
         </Link>
         <Link
           href="/profil"
