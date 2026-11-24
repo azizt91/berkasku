@@ -7,6 +7,15 @@ export const metadata: Metadata = {
   title: "BerkasKu — Semua Berkas Keluarga, Satu Tempat",
   description:
     "BerkasKu: simpan dokumen keluarga (KTP, SIM, STNK, Paklaring, Sertifikat) dan diingatkan sebelum masa berlakunya habis.",
+  applicationName: "BerkasKu",
+  appleWebApp: {
+    capable: true,
+    title: "BerkasKu",
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export const viewport: Viewport = {
