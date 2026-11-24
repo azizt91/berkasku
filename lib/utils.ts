@@ -79,9 +79,10 @@ export function nowIso(): string {
 }
 
 /**
- * Perkecil foto menjadi data URL JPEG (maks. 1200px sisi terpanjang)
- * supaya unggahan ke Storage tidak terlalu besar. Mengembalikan data
- * URL asli bila gambar sudah kecil atau bila pemrosesan gagal.
+ * Ubah file (gambar atau PDF) menjadi data URL.
+ * - Untuk PDF (`application/pdf`): baca apa adanya tanpa kompresi gambar.
+ * - Untuk gambar: perkecil menjadi data URL JPEG (maks. 1200px sisi terpanjang)
+ *   supaya unggahan ke Storage tidak terlalu besar.
  */
 export function fileToDataUrl(file: File, maxSize = 1200): Promise<string> {
   return new Promise((resolve) => {
@@ -89,6 +90,9 @@ export function fileToDataUrl(file: File, maxSize = 1200): Promise<string> {
     reader.onerror = () => resolve("");
     reader.onload = () => {
       const original = String(reader.result || "");
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        return resolve(original);
+      }
       const img = new Image();
       img.onerror = () => resolve(original);
       img.onload = () => {
@@ -106,6 +110,18 @@ export function fileToDataUrl(file: File, maxSize = 1200): Promise<string> {
     };
     reader.readAsDataURL(file);
   });
+}
+
+/** Cek apakah URL / data URL merupakan berkas PDF. */
+export function isPdfUrl(url?: string | null): boolean {
+  if (!url) return false;
+  if (url.startsWith("data:application/pdf")) return true;
+  try {
+    const clean = url.split("?")[0].split("#")[0].toLowerCase();
+    return clean.endsWith(".pdf");
+  } catch {
+    return false;
+  }
 }
 
 export function formatBytes(bytes: number): string {

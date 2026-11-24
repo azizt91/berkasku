@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { CATEGORIES, DOC_TYPES, type BerkasDocument, type CategoryId } from "@/lib/types";
 import { memberName, useStore } from "@/lib/store";
-import { fileToDataUrl } from "@/lib/utils";
+import { fileToDataUrl, isPdfUrl } from "@/lib/utils";
 
 type Draft = Omit<BerkasDocument, "id" | "createdAt" | "updatedAt">;
 
@@ -22,42 +22,89 @@ const EMPTY: Draft = {
   photoBack: "",
 };
 
+const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB
+
 function PhotoField({
   label,
   value,
   onChange,
+  onError,
 }: {
   label: string;
   value?: string;
   onChange: (dataUrl: string) => void;
+  onError?: (msg: string) => void;
 }) {
+  const [fileName, setFileName] = useState("");
+  const isPdf = isPdfUrl(value);
+
   return (
-    <label className="block">
-      <span className="text-xs font-bold text-slate-600">{label}</span>
-      <span className="mt-1 flex items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-2">
+    <div className="block">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-bold text-slate-600">{label}</span>
         {value ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt={label} className="h-14 w-14 rounded-lg object-cover" />
+          <button
+            type="button"
+            onClick={() => {
+              setFileName("");
+              onChange("");
+            }}
+            className="text-xs font-semibold text-red-600 hover:underline"
+          >
+            Hapus berkas
+          </button>
+        ) : null}
+      </div>
+      <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-2 hover:bg-slate-100">
+        {value ? (
+          isPdf ? (
+            <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-red-100 text-red-700">
+              <span className="text-lg leading-none">📄</span>
+              <span className="mt-0.5 text-[10px] font-extrabold">PDF</span>
+            </span>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={value} alt={label} className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+          )
         ) : (
-          <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-slate-200 text-xl text-slate-400">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-xl text-slate-400">
             ▣
           </span>
         )}
-        <span className="flex-1 text-xs text-slate-500">
-          {value ? "Ketuk untuk ganti foto" : "Ketuk untuk foto / pilih dari galeri"}
+        <span className="min-w-0 flex-1 text-xs text-slate-500">
+          {value ? (
+            <>
+              <span className="block truncate font-semibold text-slate-700">
+                {fileName || (isPdf ? "Berkas PDF terlampir" : "Foto terlampir")}
+              </span>
+              <span>Ketuk untuk ganti foto atau PDF</span>
+            </>
+          ) : (
+            "Ketuk untuk pilih foto atau berkas PDF (maks. 10 MB)"
+          )}
         </span>
         <input
           type="file"
-          accept="image/*"
+          accept="image/*,application/pdf,.pdf"
           className="hidden"
           onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
+            const pdfSelected =
+              f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
+            if (pdfSelected && f.size > MAX_PDF_BYTES) {
+              onError?.("Ukuran berkas PDF maksimal 10 MB.");
+              e.target.value = "";
+              return;
+            }
+            onError?.("");
+            setFileName(f.name);
             onChange(await fileToDataUrl(f));
+            e.target.value = "";
           }}
         />
-      </span>
-    </label>
+      </label>
+    </div>
   );
 }
 
@@ -343,14 +390,16 @@ export default function DocForm({
       </div>
 
       <PhotoField
-        label="Foto depan"
+        label="Berkas / Foto depan (Gambar atau PDF)"
         value={draft.photoFront}
         onChange={(v) => set("photoFront", v)}
+        onError={(msg) => setError(msg)}
       />
       <PhotoField
-        label="Foto belakang"
+        label="Berkas / Foto belakang (Gambar atau PDF, opsional)"
         value={draft.photoBack}
         onChange={(v) => set("photoBack", v)}
+        onError={(msg) => setError(msg)}
       />
 
       {error ? (

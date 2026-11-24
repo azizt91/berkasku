@@ -57,7 +57,7 @@ export default function Beranda() {
           Dokumen Anda Aman &amp; Tertata
         </h2>
         <p className="mt-1 text-sm text-blue-100">
-          Foto dokumen tersimpan aman di akun Anda. Cadangkan lewat Ekspor di tab Profil.
+          Foto dan berkas PDF dokumen tersimpan aman di akun Anda.
         </p>
         <Link
           href="/pengingat"

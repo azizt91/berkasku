@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CATEGORIES, docDisplayName, type CategoryId } from "@/lib/types";
 import { memberName, useStore } from "@/lib/store";
 import DocCard from "@/components/DocCard";
@@ -15,6 +15,13 @@ export default function Cari() {
   const [owner, setOwner] = useState<string>("Semua");
   const [selected, setSelected] = useState<BerkasDocument | null>(null);
   const [editing, setEditing] = useState<BerkasDocument | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const ownerParam = params.get("owner");
+    if (ownerParam) setOwner(ownerParam);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

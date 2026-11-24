@@ -3,7 +3,7 @@
 import type { BerkasDocument } from "@/lib/types";
 import { categoryOf, docDisplayName } from "@/lib/types";
 import { memberName, useStore } from "@/lib/store";
-import { docStatus, formatDate, statusLabel } from "@/lib/utils";
+import { docStatus, formatDate, isPdfUrl, statusLabel } from "@/lib/utils";
 import CountdownRing from "./CountdownRing";
 
 const STATUS_STYLE: Record<string, string> = {
@@ -31,12 +31,19 @@ export default function DocCard({
       className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm active:bg-slate-50"
     >
       {doc.photoFront ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={doc.photoFront}
-          alt={docDisplayName(doc)}
-          className="h-14 w-14 shrink-0 rounded-xl object-cover"
-        />
+        isPdfUrl(doc.photoFront) ? (
+          <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-red-100 text-red-700">
+            <span className="text-xl leading-none">📄</span>
+            <span className="mt-0.5 text-[10px] font-extrabold">PDF</span>
+          </span>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={doc.photoFront}
+            alt={docDisplayName(doc)}
+            className="h-14 w-14 shrink-0 rounded-xl object-cover"
+          />
+        )
       ) : (
         <span
           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-2xl"

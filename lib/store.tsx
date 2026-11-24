@@ -96,7 +96,7 @@ async function signedUrlFor(path: string | null | undefined): Promise<string> {
   return data.signedUrl;
 }
 
-/** Unggah satu foto (data URL) ke Storage, kembalikan path-nya. */
+/** Unggah satu berkas (gambar atau PDF dari data URL) ke Storage, kembalikan path-nya. */
 async function uploadPhoto(
   userId: string,
   docId: string,
@@ -106,11 +106,14 @@ async function uploadPhoto(
   const sb = getSupabase();
   if (!sb) throw new Error("Supabase belum dikonfigurasi.");
   const blob = await dataUrlToBlob(dataUrl);
-  const path = `${userId}/${docId}/${side}.jpg`;
+  const isPdf = dataUrl.startsWith("data:application/pdf") || blob.type === "application/pdf";
+  const ext = isPdf ? "pdf" : "jpg";
+  const contentType = isPdf ? "application/pdf" : blob.type || "image/jpeg";
+  const path = `${userId}/${docId}/${side}.${ext}`;
   const { error } = await sb.storage
     .from(BUCKET)
-    .upload(path, blob, { contentType: "image/jpeg", upsert: true });
-  if (error) throw new Error(`Gagal mengunggah foto ${side}: ${error.message}`);
+    .upload(path, blob, { contentType, upsert: true });
+  if (error) throw new Error(`Gagal mengunggah berkas ${side}: ${error.message}`);
   return path;
 }
 
@@ -194,6 +197,8 @@ interface Store {
   ready: boolean;
   authReady: boolean;
   user: AuthUser | null;
+  passwordRecoveryMode: boolean;
+  clearPasswordRecoveryMode: () => void;
   documents: BerkasDocument[];
   members: Member[];
   settings: Settings;
@@ -201,14 +206,18 @@ interface Store {
   signUp: (
     email: string,
     password: string,
+    fullName?: string,
   ) => Promise<{ error?: string; needsConfirmation?: boolean }>;
+  resetPasswordForEmail: (email: string) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
+  updatePassword: (newPassword: string) => Promise<{ error?: string }>;
   addDocument: (
     doc: Omit<BerkasDocument, "id" | "createdAt" | "updatedAt">,
   ) => Promise<BerkasDocument>;
   updateDocument: (id: string, patch: Partial<BerkasDocument>) => Promise<void>;
   deleteDocument: (id: string) => Promise<void>;
   addMember: (name: string, relation?: string) => Promise<Member>;
+  updateMember: (id: string, name: string, relation?: string) => Promise<void>;
   deleteMember: (id: string) => Promise<void>;
   updateSettings: (patch: Partial<Settings>) => Promise<void>;
   exportData: () => string;
@@ -223,6 +232,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [passwordRecoveryMode, setPasswordRecoveryMode] = useState(false);
   const [documents, setDocuments] = useState<BerkasDocument[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -299,8 +309,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
     const {
       data: { subscription },
-    } = sb.auth.onAuthStateChange((_event, session) => {
+    } = sb.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
+      if (event === "PASSWORD_RECOVERY") {
+        setPasswordRecoveryMode(true);
+      }
       const u = session?.user ?? null;
       userRef.current = u;
       setUser(u ? { id: u.id, email: u.email ?? "" } : null);
@@ -329,17 +342,52 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return {};
   }, []);
 
-  const signUp: Store["signUp"] = useCallback(async (email, password) => {
+  const signUp: Store["signUp"] = useCallback(async (email, password, fullName) => {
     const sb = getSupabase();
     if (!sb)
       return {
         error:
           "Supabase belum dikonfigurasi. Isi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY di .env.local.",
       };
-    const { data, error } = await sb.auth.signUp({ email, password });
+    const cleanName = fullName?.trim();
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: cleanName ? { data: { full_name: cleanName } } : undefined,
+    });
     if (error) return { error: translateAuthError(error.message) };
     if (!data.session) return { needsConfirmation: true };
+    if (cleanName && data.user) {
+      try {
+        await sb.from("members").insert({
+          user_id: data.user.id,
+          name: cleanName,
+          relation: "Saya",
+        });
+        await loadAll(data.user.id, true);
+      } catch {
+        // Abaikan bila gagal membuat anggota pertama otomatis
+      }
+    }
     return {};
+  }, [loadAll]);
+
+  const resetPasswordForEmail: Store["resetPasswordForEmail"] = useCallback(async (email) => {
+    const sb = getSupabase();
+    if (!sb)
+      return {
+        error:
+          "Supabase belum dikonfigurasi. Isi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY di .env.local.",
+      };
+    const redirectTo =
+      typeof window !== "undefined" ? `${window.location.origin}/profil` : undefined;
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) return { error: translateAuthError(error.message) };
+    return {};
+  }, []);
+
+  const clearPasswordRecoveryMode = useCallback(() => {
+    setPasswordRecoveryMode(false);
   }, []);
 
   const signOut: Store["signOut"] = useCallback(async () => {
@@ -348,6 +396,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     resetLocal();
     setReady(true);
   }, [resetLocal]);
+
+  const updatePassword: Store["updatePassword"] = useCallback(async (newPassword) => {
+    const sb = getSupabase();
+    if (!sb) return { error: "Supabase belum dikonfigurasi." };
+    const { error } = await sb.auth.updateUser({ password: newPassword });
+    if (error) return { error: translateAuthError(error.message) };
+    return {};
+  }, []);
 
   const requireUser = useCallback((): User => {
     const u = userRef.current;
@@ -570,6 +626,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [requireUser],
   );
 
+  const updateMember: Store["updateMember"] = useCallback(
+    async (id, name, relation) => {
+      const sb = getSupabase();
+      requireUser();
+      if (!sb) throw new Error("Supabase belum dikonfigurasi.");
+      const cleanName = name.trim();
+      const cleanRel = relation?.trim() || null;
+      const { error } = await sb
+        .from("members")
+        .update({ name: cleanName, relation: cleanRel, updated_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) throw new Error(error.message);
+      setMembers((prev) =>
+        prev.map((m) =>
+          m.id === id ? { ...m, name: cleanName, relation: cleanRel ?? undefined } : m,
+        ),
+      );
+    },
+    [requireUser],
+  );
+
   const deleteMember: Store["deleteMember"] = useCallback(async (id) => {
     const sb = getSupabase();
     if (!sb) return;
@@ -742,16 +819,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ready,
     authReady,
     user,
+    passwordRecoveryMode,
+    clearPasswordRecoveryMode,
     documents,
     members,
     settings,
     signIn,
     signUp,
+    resetPasswordForEmail,
     signOut,
+    updatePassword,
     addDocument,
     updateDocument,
     deleteDocument,
     addMember,
+    updateMember,
     deleteMember,
     updateSettings,
     exportData,
