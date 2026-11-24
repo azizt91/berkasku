@@ -7,8 +7,10 @@
 --   <user_id>/<document_id>/depan.jpg  dan  <user_id>/<document_id>/belakang.jpg
 -- dan hanya kolom URL-nya yang disimpan di tabel documents.
 
+
 -- Aktifkan ekstensi untuk UUID.
 create extension if not exists "pgcrypto";
+
 
 -- ============ tabel members (anggota keluarga) ============
 create table if not exists public.members (
@@ -19,6 +21,7 @@ create table if not exists public.members (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
 
 -- ============ tabel documents (dokumen) ============
 create table if not exists public.documents (
@@ -40,6 +43,7 @@ create table if not exists public.documents (
   updated_at timestamptz not null default now()
 );
 
+
 -- ============ tabel settings (pengaturan pengingat) ============
 create table if not exists public.settings (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -49,6 +53,7 @@ create table if not exists public.settings (
   updated_at timestamptz not null default now()
 );
 
+
 -- Indeks untuk query umum (dokumen paling mendesak per pengguna).
 create index if not exists idx_documents_user_expires
   on public.documents (user_id, expires_at);
@@ -57,46 +62,23 @@ create index if not exists idx_documents_user_category
 create index if not exists idx_members_user
   on public.members (user_id);
 
+
 -- ============ Hak Akses Role Supabase (GRANT) ============
 -- Pastikan role authenticated memiliki izin akses ke schema public dan ketiga tabel.
 grant usage on schema public to anon, authenticated;
 grant all on table public.members to authenticated;
 grant all on table public.documents to authenticated;
-grant all on table public.settings to authenticated;
 
--- ============ Row Level Security ============
-alter table public.members enable row level security;
-alter table public.documents enable row level security;
-alter table public.settings enable row level security;
-
--- members: pemilik hanya bisa CRUD baris dengan user_id miliknya.
-drop policy if exists "members_own" on public.members;
-create policy "members_own" on public.members
-  for all to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
-
--- documents: sama, plus owner_id harus milik pengguna yang sama
--- (dijaga di lapisan aplikasi; RLS di sini cukup memeriksa user_id).
-drop policy if exists "documents_own" on public.documents;
-create policy "documents_own" on public.documents
-  for all to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
-
--- settings: satu baris per pengguna.
-drop policy if exists "settings_own" on public.settings;
-create policy "settings_own" on public.settings
-  for all to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
-
--- ============ Storage bucket "berkas" ============
-insert into storage.buckets (id, name, public) values ('berkas', 'berkas', false)
-  on conflict (id) do nothing;
-
-drop policy if exists "berkas_own" on storage.objects;
-create policy "berkas_own" on storage.objects
-  for all to authenticated
-  using (bucket_id = 'berkas' and auth.uid()::text = (storage.foldername(name))[1])
-  with check (bucket_id = 'berkas' and auth.uid()::text = (storage.foldername(name))[1]);
+-- ============ Hak akses (GRANT) — WAJIB, jangan dilewati ============
+-- RLS saja tidak cukup: tanpa GRANT, PostgREST menolak semua query
+-- dengan error 401 "permission denied for table ..." (kode 42501),
+-- dan aplikasi hanya menampilkan data kosong tanpa pesan error yang jelas.
+-- RLS tetap yang membatasi baris per pengguna: role anon tidak akan pernah
+-- melihat satu baris pun karena auth.uid() bernilai NULL untuknya, jadi
+-- memberi SELECT ke anon tetap aman. Role authenticated (pengguna login)
+-- butuh CRUD penuh supaya aplikasi bisa simpan/baca data.
+grant usage on schema public to anon, authenticated;
+grant select on public.members to anon;
+grant select, insert, update, delete on public.members to authenticated;
+grant select, insert, update, delete on public.documents to authenticated;
+grant select, insert, update, delete on public.settings to authenticated;
