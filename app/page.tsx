@@ -8,6 +8,7 @@ import { docStatus } from "@/lib/utils";
 import DocCard from "@/components/DocCard";
 import DocDetail from "@/components/DocDetail";
 import DocForm from "@/components/DocForm";
+import PageHeader from "@/components/PageHeader";
 import type { BerkasDocument } from "@/lib/types";
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -45,11 +46,28 @@ export default function Beranda() {
   const expiredCount = documents.filter((d) => docStatus(d) === "expired").length;
 
   return (
-    <div className="px-4 pt-5">
-      <p className="text-sm text-slate-500">Semua dokumen keluarga ada di sini.</p>
-      <h1 className="mt-1 text-2xl font-extrabold text-slate-900">BerkasKu</h1>
+    <div>
+      <PageHeader
+        title="BerkasKu"
+        subtitle="Semua dokumen keluarga ada di sini"
+        leading={
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-sm font-extrabold text-white shadow-sm">
+            B
+          </span>
+        }
+        action={
+          <button
+            type="button"
+            onClick={() => setShowForm(true)}
+            className="rounded-full bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm active:scale-95"
+          >
+            + Tambah
+          </button>
+        }
+      />
 
-      <section className="mt-4 rounded-3xl bg-blue-600 p-4 text-white">
+      <div className="px-4 pt-4">
+        <section className="rounded-3xl bg-blue-600 p-4 text-white">
         <p className="text-xs font-semibold text-blue-100">
           ● Tersimpan di akun Anda · Supabase
         </p>
@@ -160,6 +178,7 @@ export default function Beranda() {
           BerkasKu v1.0 · data tersimpan di akun Supabase Anda
         </p>
       </section>
+      </div>
 
       {showForm ? (
         <Modal onClose={() => setShowForm(false)} title="Tambah dokumen">

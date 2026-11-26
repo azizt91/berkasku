@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models/types.dart';
 import '../services/store.dart';
 import '../utils/doc_utils.dart';
+import '../widgets/sticky_header.dart';
 
 class ProfileScreen extends StatefulWidget {
   final BerkasStore store;
@@ -180,24 +181,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }).length;
     final withFileCount = docs.where((d) => d.photoFront.isNotEmpty || d.photoBack.isNotEmpty).length;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
+    return Column(
       children: [
-        const Text(
-          'Profil',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF0F172A),
+        StickyHeader(
+          title: 'Profil',
+          subtitle: 'Kelola akun, keluarga & rekap dokumen',
+          action: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFD1FAE5),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: const Text(
+              '● Cloud',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF047857),
+              ),
+            ),
           ),
         ),
-        const Text(
-          'Kelola akun, anggota keluarga, dan rekap BerkasKu Anda.',
-          style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-        ),
-        const SizedBox(height: 14),
-
-        // 1. Akun & Keamanan
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 110),
+            children: [
+              // 1. Akun & Keamanan
         _card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -706,6 +715,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           'BerkasKu v1.0 · Penyimpanan Dokumen Keluarga & Pengingat Masa Berlaku',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+        ),
+      ],
+    ),
         ),
       ],
     );

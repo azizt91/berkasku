@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/types.dart';
 import '../services/store.dart';
 import '../widgets/doc_card.dart';
+import '../widgets/sticky_header.dart';
 
 class SearchScreen extends StatefulWidget {
   final BerkasStore store;
@@ -71,52 +72,59 @@ class _SearchScreenState extends State<SearchScreen> {
 
     final categoryChips = ['Semua', ...kCategories.map((c) => c.id)];
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
+    return Column(
       children: [
-        const Text(
-          'Cari dokumen',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF0F172A),
-          ),
-        ),
-        Text(
-          'Semua dokumen (${widget.store.documents.length})',
-          style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-        ),
-        const SizedBox(height: 14),
-
-        TextField(
-          controller: _queryCtrl,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: 'Cari nama, nomor, pemilik, lokasi…',
-            hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-            prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B)),
-            suffixIcon: _queryCtrl.text.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(Icons.clear_rounded, size: 18),
-                    onPressed: () => setState(() => _queryCtrl.clear()),
-                  )
-                : null,
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+        StickyHeader(
+          title: 'Cari dokumen',
+          subtitle: 'Menampilkan ${filtered.length} dari ${widget.store.documents.length} dokumen',
+          action: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEFF6FF),
+              borderRadius: BorderRadius.circular(999),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+            child: Text(
+              '${widget.store.documents.length} total',
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1D4ED8),
+              ),
             ),
           ),
+          bottom: TextField(
+            controller: _queryCtrl,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: 'Cari nama, nomor, pemilik, lokasi…',
+              hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 20),
+              suffixIcon: _queryCtrl.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear_rounded, size: 18),
+                      onPressed: () => setState(() => _queryCtrl.clear()),
+                    )
+                  : null,
+              filled: true,
+              fillColor: Colors.white,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+              ),
+            ),
+          ),
         ),
-        const SizedBox(height: 12),
-
-        SizedBox(
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+            children: [
+              SizedBox(
           height: 36,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
@@ -220,6 +228,9 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
           ),
+      ],
+    ),
+        ),
       ],
     );
   }

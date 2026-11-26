@@ -13,6 +13,7 @@ import {
 import DocCard from "@/components/DocCard";
 import DocDetail from "@/components/DocDetail";
 import DocForm from "@/components/DocForm";
+import PageHeader from "@/components/PageHeader";
 
 type Filter = "Semua" | "Kadaluarsa" | "Mendatang";
 
@@ -123,14 +124,29 @@ export default function Pengingat() {
   }
 
   return (
-    <div className="px-4 pt-5">
-      <h1 className="text-2xl font-extrabold text-slate-900">Pengingat</h1>
-      <p className="text-sm text-slate-500">
-        {expiredCount > 0 ? `${expiredCount} dokumen sudah kadaluarsa.` : "Belum ada yang kadaluarsa."}{" "}
-        Diingatkan sebelum dokumen habis masa berlaku.
-      </p>
+    <div>
+      <PageHeader
+        title="Pengingat"
+        subtitle={
+          expiredCount > 0
+            ? `${expiredCount} dokumen sudah kadaluarsa`
+            : "Diingatkan sebelum dokumen habis"
+        }
+        action={
+          expiredCount > 0 ? (
+            <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">
+              {expiredCount} kadaluarsa
+            </span>
+          ) : (
+            <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">
+              Aman
+            </span>
+          )
+        }
+      />
 
-      <div className="mt-4 grid grid-cols-3 gap-2">
+      <div className="px-4 pt-4">
+        <div className="grid grid-cols-3 gap-2">
         {(["Semua", "Kadaluarsa", "Mendatang"] as Filter[]).map((f) => (
           <button
             key={f}
@@ -273,6 +289,7 @@ export default function Pengingat() {
           ) : null}
         </div>
       </section>
+      </div>
 
       {editing ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center">

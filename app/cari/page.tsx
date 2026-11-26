@@ -6,6 +6,7 @@ import { memberName, useStore } from "@/lib/store";
 import DocCard from "@/components/DocCard";
 import DocDetail from "@/components/DocDetail";
 import DocForm from "@/components/DocForm";
+import PageHeader from "@/components/PageHeader";
 import type { BerkasDocument } from "@/lib/types";
 
 export default function Cari() {
@@ -44,19 +45,28 @@ export default function Cari() {
   }, [documents, members, query, category, owner]);
 
   return (
-    <div className="px-4 pt-5">
-      <h1 className="text-2xl font-extrabold text-slate-900">Cari dokumen</h1>
-      <p className="text-sm text-slate-500">Semua dokumen ({documents.length})</p>
-
-      <input
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Cari nama, nomor, pemilik, lokasi…"
-        className="mt-4 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+    <div>
+      <PageHeader
+        title="Cari dokumen"
+        subtitle={`Menampilkan ${filtered.length} dari ${documents.length} dokumen`}
+        action={
+          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">
+            {documents.length} total
+          </span>
+        }
+        stickyExtra={
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari nama, nomor, pemilik, lokasi…"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+          />
+        }
       />
 
-      <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="px-4 pt-3">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {(["Semua", ...CATEGORIES.map((c) => c.id)] as const).map((c) => (
           <button
             key={c}
@@ -101,6 +111,7 @@ export default function Cari() {
         ) : (
           filtered.map((d) => <DocCard key={d.id} doc={d} onOpen={setSelected} />)
         )}
+      </div>
       </div>
 
       {editing ? (

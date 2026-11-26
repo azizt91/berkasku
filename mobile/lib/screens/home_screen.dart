@@ -4,6 +4,7 @@ import '../models/types.dart';
 import '../services/store.dart';
 import '../utils/doc_utils.dart';
 import '../widgets/doc_card.dart';
+import '../widgets/sticky_header.dart';
 
 class HomeScreen extends StatelessWidget {
   final BerkasStore store;
@@ -45,30 +46,58 @@ class HomeScreen extends StatelessWidget {
     }).toList();
     final expiredCount = docs.where((d) => docStatus(d) == DocStatus.expired).length;
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        final u = store.user;
-        if (u != null) await store.loadAll(u.id, force: true);
-      },
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
-        children: [
-          const Text(
-            'Semua dokumen keluarga ada di sini.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            'BerkasKu',
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF0F172A),
+    return Column(
+      children: [
+        StickyHeader(
+          title: 'BerkasKu',
+          subtitle: 'Semua dokumen keluarga ada di sini',
+          leading: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF2563EB), Color(0xFF4338CA)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Center(
+              child: Text(
+                'B',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 14),
-
-          // Hero Card
+          action: FilledButton(
+            onPressed: onOpenAdd,
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF2563EB),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: const StadiumBorder(),
+            ),
+            child: const Text(
+              '+ Tambah',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              final u = store.user;
+              if (u != null) await store.loadAll(u.id, force: true);
+            },
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 110),
+              children: [
+                // Hero Card
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -401,6 +430,9 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
+    ),
+        ),
+      ],
     );
   }
 }

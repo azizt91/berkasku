@@ -11,6 +11,7 @@ import '../services/notification_service.dart';
 import '../services/store.dart';
 import '../utils/doc_utils.dart';
 import '../widgets/doc_card.dart';
+import '../widgets/sticky_header.dart';
 
 enum _RemFilter { semua, kadaluarsa, mendatang }
 
@@ -146,24 +147,34 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
     final settings = widget.store.settings;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
+    return Column(
       children: [
-        const Text(
-          'Pengingat',
-          style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF0F172A),
+        StickyHeader(
+          title: 'Pengingat',
+          subtitle: expiredCount > 0
+              ? '$expiredCount dokumen sudah kadaluarsa'
+              : 'Diingatkan sebelum dokumen habis',
+          action: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: expiredCount > 0 ? const Color(0xFFFEE2E2) : const Color(0xFFD1FAE5),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              expiredCount > 0 ? '$expiredCount kadaluarsa' : 'Aman',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: expiredCount > 0 ? const Color(0xFFB91C1C) : const Color(0xFF047857),
+              ),
+            ),
           ),
         ),
-        Text(
-          '${expiredCount > 0 ? "$expiredCount dokumen sudah kadaluarsa." : "Belum ada yang kadaluarsa."} Diingatkan sebelum dokumen habis masa berlaku.',
-          style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-        ),
-        const SizedBox(height: 14),
-
-        Row(
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 110),
+            children: [
+              Row(
           children: [
             _filterBtn('Semua', _RemFilter.semua),
             const SizedBox(width: 8),
@@ -444,6 +455,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
               ],
             ],
           ),
+        ),
+      ],
+    ),
         ),
       ],
     );
