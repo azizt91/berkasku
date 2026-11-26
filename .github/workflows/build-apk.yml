@@ -1,0 +1,71 @@
+name: Build Android APK (Flutter)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Compile BerkasKu APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Run Flutter analyzer
+        working-directory: mobile
+        run: flutter analyze
+
+      - name: Run unit tests
+        working-directory: mobile
+        run: flutter test
+
+      - name: Build Android Release APK
+        working-directory: mobile
+        run: flutter build apk --release
+
+      - name: Rename APK output
+        run: cp mobile/build/app/outputs/flutter-apk/app-release.apk BerkasKu.apk
+
+      - name: Upload APK artifact (Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: BerkasKu-APK
+          path: BerkasKu.apk
+          retention-days: 30
+
+      - name: Publish APK to GitHub Releases (siap unduh di HP)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: BerkasKu Android APK (Terbaru)
+          body: |
+            APK resmi **BerkasKu** hasil kompilasi otomatis dari branch `main` (commit `${{ github.sha }}`).
+
+            **Cara pasang di Android:**
+            1. Unduh file `BerkasKu.apk` di bagian **Assets** di bawah.
+            2. Buka file tersebut dan izinkan instalasi dari sumber ini jika diminta.
+          files: BerkasKu.apk
+          make_latest: true
