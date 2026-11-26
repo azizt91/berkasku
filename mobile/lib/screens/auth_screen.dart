@@ -125,15 +125,10 @@ class _AuthScreenState extends State<AuthScreen> {
           child: Column(
             children: [
               Container(
-                width: 66,
-                height: 66,
+                width: 68,
+                height: 68,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF4338CA)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF2563EB).withValues(alpha: 0.25),
@@ -142,7 +137,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ],
                 ),
-                child: const Center(child: Text('🗂️', style: TextStyle(fontSize: 32))),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset('assets/icon.png', fit: BoxFit.cover),
+                ),
               ),
               const SizedBox(height: 12),
               const Text(

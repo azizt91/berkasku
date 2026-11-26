@@ -51,26 +51,13 @@ class HomeScreen extends StatelessWidget {
         StickyHeader(
           title: 'BerkasKu',
           subtitle: 'Semua dokumen keluarga ada di sini',
-          leading: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF2563EB), Color(0xFF4338CA)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Center(
-              child: Text(
-                'B',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+          leading: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset(
+              'assets/icon.png',
+              width: 36,
+              height: 36,
+              fit: BoxFit.cover,
             ),
           ),
           action: FilledButton(

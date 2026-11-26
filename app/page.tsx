@@ -51,9 +51,12 @@ export default function Beranda() {
         title="BerkasKu"
         subtitle="Semua dokumen keluarga ada di sini"
         leading={
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-sm font-extrabold text-white shadow-sm">
-            B
-          </span>
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/icon"
+            alt="BerkasKu"
+            className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+          />
         }
         action={
           <button

@@ -99,9 +99,12 @@ export default function AuthScreen() {
     <div className="px-4 pb-10 pt-7">
       {/* 1. BRANDING & HERO */}
       <div className="text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-3xl text-white shadow-md shadow-blue-600/25">
-          🗂️
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/icon"
+          alt="BerkasKu"
+          className="mx-auto h-16 w-16 rounded-2xl shadow-md shadow-blue-600/25"
+        />
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">BerkasKu</h1>
         <p className="mt-1 text-sm text-slate-500">
           Brankas digital dokumen keluarga &amp; pengingat masa berlaku
