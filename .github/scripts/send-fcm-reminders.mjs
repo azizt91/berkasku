@@ -147,9 +147,16 @@ async function sendFcm(accessToken, token, title, body) {
   return true;
 }
 
+function slotForHour(hour) {
+  if (hour < 11) return 7;   // Pagi 07:00 WIB
+  if (hour < 17) return 12;  // Siang 12:00 WIB
+  return 19;                 // Malam 19:00 WIB
+}
+
 async function main() {
   const { todayIso, hour: currentWibHour } = getWibNow();
-  console.log(`WIB now: ${todayIso} hour=${currentWibHour}, force=${FORCE_SEND}`);
+  const currentSlot = slotForHour(currentWibHour);
+  console.log(`WIB now: ${todayIso} hour=${currentWibHour} (slot ${currentSlot}:00), force=${FORCE_SEND}`);
 
   const [tokens, docs, settingsRows, members] = await Promise.all([
     sbGet("device_tokens?select=user_id,fcm_token"),
@@ -189,8 +196,9 @@ async function main() {
 
     if (!userSettings.auto_reminder && !FORCE_SEND) continue;
 
-    const targetHour = Number((userSettings.reminder_time || "07:00").split(":")[0]) || 7;
-    if (!FORCE_SEND && currentWibHour !== targetHour) continue;
+    const rawHour = Number((userSettings.reminder_time || "07:00").split(":")[0]);
+    const targetSlot = slotForHour(Number.isNaN(rawHour) ? 7 : rawHour);
+    if (!FORCE_SEND && currentSlot !== targetSlot) continue;
 
     const reminderDays = Array.isArray(userSettings.reminder_days)
       ? userSettings.reminder_days

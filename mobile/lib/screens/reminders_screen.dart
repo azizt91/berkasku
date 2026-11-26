@@ -117,18 +117,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
     }
   }
 
-  Future<void> _pickReminderTime() async {
-    final parts = widget.store.settings.reminderTime.split(':');
-    final initial = TimeOfDay(
-      hour: int.tryParse(parts[0]) ?? 7,
-      minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
-    );
-    final picked = await showTimePicker(context: context, initialTime: initial);
-    if (picked == null) return;
-    final hh = picked.hour.toString().padLeft(2, '0');
-    final mm = picked.minute.toString().padLeft(2, '0');
-    await widget.store.updateSettings(reminderTime: '$hh:$mm');
-    _showNote('Jam pengingat disimpan ($hh:$mm).');
+  Future<void> _selectReminderSlot(String time) async {
+    await widget.store.updateSettings(reminderTime: time);
+    _showNote('Jam pengingat diubah ke $time WIB.');
   }
 
   @override
@@ -262,34 +253,22 @@ class _RemindersScreenState extends State<RemindersScreen> {
               const SizedBox(height: 12),
 
               const Text(
-                'Jam pengingat',
+                'Jam pengingat (WIB)',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF475569),
                 ),
               ),
-              const SizedBox(height: 5),
-              InkWell(
-                onTap: _pickReminderTime,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFCBD5E1)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        settings.reminderTime,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                      ),
-                      const Icon(Icons.access_time_rounded, size: 18, color: Color(0xFF64748B)),
-                    ],
-                  ),
-                ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  _timeSlotBtn('🌅 Pagi', '07:00', settings.reminderTime == '07:00'),
+                  const SizedBox(width: 8),
+                  _timeSlotBtn('☀️ Siang', '12:00', settings.reminderTime == '12:00'),
+                  const SizedBox(width: 8),
+                  _timeSlotBtn('🌙 Malam', '19:00', settings.reminderTime == '19:00'),
+                ],
               ),
               const SizedBox(height: 14),
 
@@ -460,6 +439,44 @@ class _RemindersScreenState extends State<RemindersScreen> {
     ),
         ),
       ],
+    );
+  }
+
+  Widget _timeSlotBtn(String label, String time, bool active) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => _selectReminderSlot(time),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+          decoration: BoxDecoration(
+            color: active ? const Color(0xFF2563EB) : Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: active ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
+            ),
+          ),
+          child: Column(
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: active ? Colors.white : const Color(0xFF334155),
+                ),
+              ),
+              Text(
+                time,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: active ? const Color(0xFFDBEAFE) : const Color(0xFF64748B),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

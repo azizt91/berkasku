@@ -2,8 +2,8 @@ name: Kirim Push Notification Pengingat (FCM)
 
 on:
   schedule:
-    # Jalan setiap jam di menit ke-5 (00:05, 01:05, ... UTC) untuk mencocokkan jam pengingat user (WIB)
-    - cron: "5 * * * *"
+    # Jalan 3x sehari: 00:00 UTC (07:00 WIB), 05:00 UTC (12:00 WIB), 12:00 UTC (19:00 WIB)
+    - cron: "0 0,5,12 * * *"
   workflow_dispatch:
     inputs:
       force_send:

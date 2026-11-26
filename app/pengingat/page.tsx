@@ -201,16 +201,41 @@ export default function Pengingat() {
         </div>
 
         <div className="mt-3">
-          <label className="text-xs font-bold text-slate-600" htmlFor="reminder-time">
-            Jam pengingat
-          </label>
-          <input
-            id="reminder-time"
-            type="time"
-            value={settings.reminderTime}
-            onChange={(e) => updateSettings({ reminderTime: e.target.value })}
-            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none"
-          />
+          <p className="text-xs font-bold text-slate-600">Jam pengingat (WIB)</p>
+          <div className="mt-1.5 grid grid-cols-3 gap-2">
+            {[
+              { time: "07:00", label: "🌅 Pagi", sub: "07:00" },
+              { time: "12:00", label: "☀️ Siang", sub: "12:00" },
+              { time: "19:00", label: "🌙 Malam", sub: "19:00" },
+            ].map((slot) => {
+              const active = settings.reminderTime === slot.time;
+              return (
+                <button
+                  key={slot.time}
+                  type="button"
+                  onClick={() => {
+                    void updateSettings({ reminderTime: slot.time });
+                    setSavedNote(`Jam pengingat diubah ke ${slot.sub} WIB.`);
+                    window.setTimeout(() => setSavedNote(""), 2000);
+                  }}
+                  className={`rounded-xl px-2.5 py-2 text-center transition ${
+                    active
+                      ? "bg-blue-600 text-white shadow-sm"
+                      : "border border-slate-300 bg-white text-slate-700"
+                  }`}
+                >
+                  <span className="block text-xs font-bold">{slot.label}</span>
+                  <span
+                    className={`block text-[11px] font-semibold ${
+                      active ? "text-blue-100" : "text-slate-500"
+                    }`}
+                  >
+                    {slot.sub}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <p className="mt-3 text-xs font-bold text-slate-600">Ingatkan saya pada:</p>
