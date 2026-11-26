@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.berkasku.berkasku"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -17,6 +17,7 @@ android {
 
     defaultConfig {
         applicationId = "com.berkasku.berkasku"
+        multiDexEnabled = true
         minSdk = maxOf(flutter.minSdkVersion, 21)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

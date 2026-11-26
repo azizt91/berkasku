@@ -53,6 +53,12 @@ jobs:
           fi
           printf '%s' "$GOOGLE_SERVICES_JSON" > mobile/android/app/google-services.json
 
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
       - name: Build Android Release APK
         working-directory: mobile
         run: flutter build apk --release
