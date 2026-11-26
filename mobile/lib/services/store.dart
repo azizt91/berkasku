@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/types.dart';
+import 'fcm_service.dart';
 import 'notification_service.dart';
 
 const String kSupabaseUrl = String.fromEnvironment(
@@ -185,6 +186,7 @@ class BerkasStore extends ChangeNotifier {
       }));
 
       documents = mappedDocs;
+      unawaited(FcmService.instance.syncTokenForUser(userId));
       unawaited(
         NotificationService.instance.syncReminders(
           userId: userId,
@@ -301,6 +303,10 @@ class BerkasStore extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    final uid = user?.id ?? _sb.auth.currentUser?.id;
+    if (uid != null) {
+      await FcmService.instance.removeTokenForUser(uid);
+    }
     await _sb.auth.signOut();
     _resetLocal();
     ready = true;

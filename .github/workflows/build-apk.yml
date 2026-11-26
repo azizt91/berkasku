@@ -42,6 +42,16 @@ jobs:
         working-directory: mobile
         run: flutter test
 
+      - name: Inject google-services.json from GitHub Secrets
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "ERROR: Secret GOOGLE_SERVICES_JSON belum diisi di GitHub Repository Secrets."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > mobile/android/app/google-services.json
+
       - name: Build Android Release APK
         working-directory: mobile
         run: flutter build apk --release

@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/types.dart';
+import '../services/fcm_service.dart';
 import '../services/notification_service.dart';
 import '../services/store.dart';
 import '../utils/doc_utils.dart';
@@ -54,6 +55,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
     final granted = await NotificationService.instance.requestPermission();
     setState(() => _notifEnabled = granted);
     if (granted) {
+      final uid = widget.store.user?.id;
+      if (uid != null) {
+        await FcmService.instance.syncTokenForUser(uid);
+      }
       await NotificationService.instance.showNow(
         id: 1002,
         title: '🔔 Notifikasi BerkasKu Aktif!',
@@ -353,7 +358,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         ),
                         Text(
                           _notifEnabled
-                              ? '● Aktif — Notifikasi lokal & terjadwal siap di Android'
+                              ? (FcmService.instance.isAvailable
+                                  ? '● Aktif — Push Server (FCM) & Notifikasi Lokal terhubung'
+                                  : '● Aktif — Notifikasi lokal & terjadwal siap di Android')
                               : '⚠️ Izin notifikasi belum aktif di HP ini',
                           style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                         ),

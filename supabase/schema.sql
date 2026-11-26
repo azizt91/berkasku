@@ -53,6 +53,16 @@ create table if not exists public.settings (
   updated_at timestamptz not null default now()
 );
 
+-- ============ tabel device_tokens (token FCM Android untuk push notification) ============
+create table if not exists public.device_tokens (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  fcm_token text not null,
+  platform text not null default 'android',
+  updated_at timestamptz not null default now(),
+  unique (user_id, fcm_token)
+);
+
 
 -- Indeks untuk query umum (dokumen paling mendesak per pengguna).
 create index if not exists idx_documents_user_expires
@@ -82,3 +92,36 @@ grant select on public.members to anon;
 grant select, insert, update, delete on public.members to authenticated;
 grant select, insert, update, delete on public.documents to authenticated;
 grant select, insert, update, delete on public.settings to authenticated;
+grant select, insert, update, delete on public.device_tokens to authenticated;
+
+create index if not exists idx_device_tokens_user
+  on public.device_tokens (user_id);
+
+alter table public.members enable row level security;
+alter table public.documents enable row level security;
+alter table public.settings enable row level security;
+alter table public.device_tokens enable row level security;
+
+drop policy if exists "members_own" on public.members;
+create policy "members_own" on public.members
+  for all to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "documents_own" on public.documents;
+create policy "documents_own" on public.documents
+  for all to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "settings_own" on public.settings;
+create policy "settings_own" on public.settings
+  for all to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "device_tokens_own" on public.device_tokens;
+create policy "device_tokens_own" on public.device_tokens
+  for all to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);

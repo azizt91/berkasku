@@ -7,6 +7,7 @@ import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/reminders_screen.dart';
 import 'screens/search_screen.dart';
+import 'services/fcm_service.dart';
 import 'services/notification_service.dart';
 import 'services/store.dart';
 import 'utils/doc_utils.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
     publishableKey: kSupabaseAnonKey,
   );
   await NotificationService.instance.init();
+  await FcmService.instance.init();
   runApp(const BerkasKuApp());
 }
 

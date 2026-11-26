@@ -1,0 +1,35 @@
+name: Kirim Push Notification Pengingat (FCM)
+
+on:
+  schedule:
+    # Jalan setiap jam di menit ke-5 (00:05, 01:05, ... UTC) untuk mencocokkan jam pengingat user (WIB)
+    - cron: "5 * * * *"
+  workflow_dispatch:
+    inputs:
+      force_send:
+        description: "Kirim paksa pengingat untuk dokumen mendesak/kadaluarsa (untuk tes)"
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  send-reminders:
+    name: Cek Jadwal & Kirim FCM Push Notification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Jalankan pengecekan & kirim notifikasi FCM
+        env:
+          SUPABASE_URL: https://agaqnsqumwicuzjokdhz.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FORCE_SEND: ${{ github.event.inputs.force_send || 'false' }}
+        run: node .github/scripts/send-fcm-reminders.mjs
